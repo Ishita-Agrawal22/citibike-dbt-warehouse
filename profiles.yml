@@ -1,0 +1,15 @@
+citibike:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: citibike.duckdb
+      threads: 4
+    # Not run yet. Needs a Google Cloud project; see docs/bigquery.md.
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT', 'not-set') }}"
+      dataset: citibike
+      location: US
+      threads: 4

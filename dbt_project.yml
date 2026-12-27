@@ -1,0 +1,12 @@
+name: citibike
+version: "1.0"
+profile: citibike
+flags:
+  send_anonymous_usage_stats: false
+  duckdb_float_as_double: true
+models:
+  citibike:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

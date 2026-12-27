@@ -1,0 +1,102 @@
+models:
+  - name: dim_station
+    description: >
+      One row per station per name it has had. station_name is a Type 2 attribute;
+      area, lat and lng are Type 1 and always show the latest value.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: station_key
+        description: Surrogate key for one version of a station.
+        data_type: string
+        data_tests: [unique, not_null]
+      - name: station_id
+        description: Station id from the source; repeats when a station was renamed.
+        data_type: string
+        data_tests: [not_null]
+      - name: station_name
+        data_type: string
+        data_tests: [not_null]
+      - name: area
+        description: Derived from the station id pattern.
+        data_type: string
+      - name: lat
+        data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
+      - name: lng
+        data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
+      - name: valid_from
+        description: First day the name was in use (inclusive).
+        data_type: date
+        data_tests: [not_null]
+      - name: valid_to
+        description: Day the next name took over (exclusive); 9999-12-31 for the current version.
+        data_type: date
+        data_tests: [not_null]
+      - name: is_current
+        data_type: boolean
+
+  - name: dim_date
+    description: One row per calendar day, 2021 to 2030.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: date_day
+        data_type: date
+        data_tests: [unique, not_null]
+      - name: month_start
+        data_type: date
+      - name: year_number
+        data_type: int
+      - name: month_number
+        data_type: int
+      - name: is_weekend
+        data_type: boolean
+
+  - name: fct_rides
+    description: One row per ride. Station keys point to the station version in force on the day of the ride.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: ride_id
+        data_type: string
+        data_tests: [unique, not_null]
+      - name: start_date
+        data_type: date
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: start_station_key
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_station'), field: station_key}
+      - name: end_station_key
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_station'), field: station_key}
+      - name: bike_type
+        data_type: string
+      - name: rider_type
+        data_type: string
+      - name: started_at
+        data_type: timestamp
+      - name: ended_at
+        data_type: timestamp
+      - name: duration_minutes
+        description: Null when the source end time is before the start time.
+        data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
+
+  - name: mart_monthly_rides
+    description: Monthly rides, member and electric bike counts, and average duration.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+
+  - name: mart_station_flow
+    description: >
+      Bikes arriving at and leaving each New Jersey station per month. A negative net_bikes
+      means the station loses bikes and needs them brought back.
+    columns:
+      - name: station_id
+        data_tests: [not_null]

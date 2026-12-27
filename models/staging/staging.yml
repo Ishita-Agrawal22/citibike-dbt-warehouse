@@ -1,0 +1,27 @@
+models:
+  - name: stg_rides
+    description: Rides with types cast, station names cleaned of escaped tabs and double spaces, and repeated rides removed.
+    columns:
+      - name: ride_id
+        data_tests: [unique, not_null]
+      - name: bike_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [classic_bike, electric_bike, docked_bike]}
+      - name: rider_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [member, casual]}
+      - name: started_at
+        data_tests: [not_null]
+      - name: ended_at
+        data_tests: [not_null]
+  - name: stg_station_days
+    description: One row per station per day it was used, with the name used most that day.
+    config:
+      materialized: table
+    columns:
+      - name: station_id
+        data_tests: [not_null]
+      - name: station_name
+        data_tests: [not_null]

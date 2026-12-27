@@ -1,0 +1,47 @@
+name: Warehouse checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 15 * *" # monthly, after the previous month's file is published
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Test the loader and the schema check
+        run: python -m pytest -q
+
+      - uses: actions/cache@v4
+        with:
+          path: data/rides
+          key: rides-${{ hashFiles('load.py') }}-${{ github.run_id }}
+          restore-keys: rides-${{ hashFiles('load.py') }}-
+
+      - name: Load source files, stopping on schema drift
+        run: python load.py
+
+      - name: Build and test the warehouse
+        run: dbt build
+
+      - name: Generate lineage and model docs
+        run: dbt docs generate --static
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs
+          path: target/static_index.html

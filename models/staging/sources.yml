@@ -1,0 +1,15 @@
+sources:
+  - name: raw
+    description: Citi Bike Jersey City trip history, one file per month, loaded as text by load.py.
+    tables:
+      - name: rides
+        description: One row per ride as published. A ride can appear in two monthly files.
+        config:
+          meta:
+            external_location: "read_parquet('data/rides/*.parquet')"
+        columns:
+          - name: ride_id
+            data_tests: [not_null]
+          - name: source_month
+            description: Month of the file the row came from (YYYYMM).
+            data_tests: [not_null]
