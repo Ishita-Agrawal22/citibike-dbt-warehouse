@@ -2,6 +2,8 @@
 
 A tested star schema built with dbt from 70 months of Citi Bike trip files for Jersey City and Hoboken: 5.5 million rides, February 2021 to November 2026. This is a personal portfolio project on public data. It is not client or employer work.
 
+**[Browse the live dbt docs](https://ishita-agrawal22.github.io/citibike-dbt-warehouse/)**
+
 **The question:** how is bike use changing, and which stations keep running short of bikes?
 
 ## Findings
@@ -65,7 +67,7 @@ flowchart LR
     dim_date --> mart_station_flow
 ```
 
-`dbt docs generate` builds the full interactive version, and each CI run attaches it as the `dbt-docs` artifact.
+The [dbt docs site](https://ishita-agrawal22.github.io/citibike-dbt-warehouse/) has the full interactive version, with the columns, tests and SQL of every model. It is rebuilt and published after the checks pass on `main`.
 
 ### Station history (SCD Type 2)
 
